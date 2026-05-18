@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能运维平台 - SmartOps AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --bg-primary: #0b1119;
+            --bg-secondary: #111827;
+            --bg-card: #161e2c;
+            --bg-card-hover: #1c2838;
+            --bg-input: #1e293b;
+            --border: #1e3048;
+            --border-accent: #2a4060;
+            --text-primary: #e8edf4;
+            --text-secondary: #a0b4c8;
+            --text-muted: #6b7d95;
+            --accent-blue: #4da3ff;
+            --accent-blue-glow: rgba(77, 163, 255, 0.25);
+            --accent-green: #00d4aa;
+            --accent-green-glow: rgba(0, 212, 170, 0.25);
+            --accent-orange: #ff9f43;
+            --accent-orange-glow: rgba(255, 159, 67, 0.3);
+            --accent-red: #ff4757;
+            --accent-red-glow: rgba(255, 71, 87, 0.35);
+            --accent-purple: #a78bfa;
+            --accent-purple-glow: rgba(167, 139, 250, 0.25);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 40px rgba(0, 0, 0, 0.5);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Menlo', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: 0.01em;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            z-index: 10;
+        }
+        .sidebar-logo {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-logo .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4da3ff, #7c5cfc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(77, 163, 255, 0.4);
+        }
+        .sidebar-logo .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #fff;
+            line-height: 1.2;
+        }
+        .sidebar-logo .logo-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto;
+        }
+        .sidebar-nav .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            position: relative;
+            font-weight: 500;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .sidebar-nav .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .sidebar-nav .nav-item.active {
+            background: var(--bg-card);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 var(--accent-blue);
+        }
+        .nav-item .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .nav-item .nav-badge {
+            margin-left: auto;
+            background: var(--accent-red);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 600;
+            animation: pulse-badge 2s infinite;
+        }
+        @keyframes pulse-badge {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .status-dot.green {
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green-glow);
+            animation: breathe 2s infinite;
+        }
+        .status-dot.orange {
+            background: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange-glow);
+            animation: breathe 1.2s infinite;
+        }
+        .status-dot.red {
+            background: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red-glow);
+            animation: breathe 0.7s infinite;
+        }
+        @keyframes breathe {
+            0%,
+            100% {
+                box-shadow: 0 0 6px currentColor;
+            }
+            50% {
+                box-shadow: 0 0 18px currentColor, 0 0 30px currentColor;
+            }
+        }
+
+        /* Main */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+        .top-bar {
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        .top-bar .page-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.01em;
+        }
+        .top-bar .time-display {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            background: var(--bg-input);
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .top-bar .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--accent-green);
+            background: rgba(0, 212, 170, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .btn-inject {
+            background: var(--accent-orange);
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: var(--transition);
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+        }
+        .btn-inject:hover {
+            background: #ffb366;
+            box-shadow: 0 4px 20px var(--accent-orange-glow);
+            transform: translateY(-1px);
+        }
+        .btn-inject:active {
+            transform: scale(0.96);
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .content-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .content-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .content-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-accent);
+            border-radius: 10px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-card);
+        }
+        .card:hover {
+            border-color: var(--border-accent);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        .card-header .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header .dot-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        /* Metric Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+        }
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card:hover {
+            border-color: var(--border-accent);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+        }
+        .metric-card .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .metric-card .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-mono);
+            letter-spacing: -0.02em;
+        }
+        .metric-card .metric-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .metric-card .trend-up {
+            color: var(--accent-red);
+        }
+        .metric-card .trend-down {
+            color: var(--accent-green);
+        }
+        .metric-card .trend-stable {
+            color: var(--accent-blue);
+        }
+        .metric-card.warning-glow {
+            box-shadow: 0 0 20px var(--accent-orange-glow);
+            border-color: rgba(255, 159, 67, 0.5);
+        }
+        .metric-card.critical-glow {
+            box-shadow: 0 0 24px var(--accent-red-glow);
+            border-color: rgba(255, 71, 87, 0.5);
+            animation: critical-pulse 1.5s infinite;
+        }
+        @keyframes critical-pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px var(--accent-red-glow);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 71, 87, 0.6), 0 0 60px rgba(255, 71, 87, 0.3);
+            }
+        }
+
+        /* Charts row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .charts-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+        .chart-container {
+            position: relative;
+            height: 240px;
+        }
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .chart-container.tall {
+            height: 280px;
+        }
+
+        /* Alert list */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border-left: 4px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-input);
+            font-size: 13px;
+        }
+        .alert-item:hover {
+            background: var(--bg-card-hover);
+        }
+        .alert-item.level-high {
+            border-left-color: var(--accent-red);
+            background: rgba(255, 71, 87, 0.08);
+        }
+        .alert-item.level-medium {
+            border-left-color: var(--accent-orange);
+            background: rgba(255, 159, 67, 0.06);
+        }
+        .alert-item.level-low {
+            border-left-color: var(--accent-blue);
+            background: rgba(77, 163, 255, 0.05);
+        }
+        .alert-item.level-resolved {
+            border-left-color: var(--accent-green);
+            opacity: 0.7;
+        }
+        .alert-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .alert-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .alert-title {
+            font-weight: 600;
+            font-size: 13px;
+            color: #fff;
+        }
+        .alert-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .alert-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .alert-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .badge-auto-resolved {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent-green);
+        }
+        .badge-pending {
+            background: rgba(255, 159, 67, 0.2);
+            color: var(--accent-orange);
+        }
+        .badge-critical {
+            background: rgba(255, 71, 87, 0.25);
+            color: var(--accent-red);
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        /* Root cause panel */
+        .root-cause-topo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            flex-wrap: wrap;
+            min-height: 200px;
+        }
+        .topo-node {
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            min-width: 80px;
+        }
+        .topo-node.fault-root {
+            border-color: var(--accent-red);
+            background: rgba(255, 71, 87, 0.2);
+            box-shadow: 0 0 28px var(--accent-red-glow);
+            animation: critical-pulse 1.8s infinite;
+            color: #fff;
+            font-weight: 700;
+        }
+        .topo-node.fault-affected {
+            border-color: var(--accent-orange);
+            background: rgba(255, 159, 67, 0.15);
+            box-shadow: 0 0 16px var(--accent-orange-glow);
+        }
+        .topo-node.healthy {
+            border-color: var(--accent-green);
+            background: rgba(0, 212, 170, 0.08);
+        }
+        .topo-arrow {
+            font-size: 22px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .topo-arrow.fault-path {
+            color: var(--accent-red);
+            animation: pulse-badge 1s infinite;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            animation: slideIn 0.4s ease;
+            box-shadow: var(--shadow-card);
+            max-width: 400px;
+            color: #fff;
+            pointer-events: auto;
+        }
+        .toast.warning {
+            background: #b45309;
+            border-left: 4px solid var(--accent-orange);
+        }
+        .toast.error {
+            background: #991b1b;
+            border-left: 4px solid var(--accent-red);
+        }
+        .toast.success {
+            background: #0d5c3e;
+            border-left: 4px solid var(--accent-green);
+        }
+        .toast.info {
+            background: #1e3a5f;
+            border-left: 4px solid var(--accent-blue);
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .metrics-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .charts-row-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 60px;
+                min-width: 60px;
+            }
+            .sidebar .logo-text,
+            .sidebar .logo-sub,
+            .sidebar .nav-item span:not(.nav-icon),
+            .sidebar .nav-badge,
+            .sidebar-footer span {
+                display: none;
+            }
+            .sidebar-nav .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-row,
+            .charts-row-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">AI</div>
+            <div>
+                <div class="logo-text">SmartOps</div>
+                <div class="logo-sub">AI运维平台</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-panel="dashboard">
+                <span class="nav-icon">📊</span> 监控仪表盘
+            </div>
+            <div class="nav-item" data-panel="infrastructure">
+                <span class="nav-icon">🖥️</span> 基础设施
+            </div>
+            <div class="nav-item" data-panel="middleware">
+                <span class="nav-icon">🔗</span> 中间件监控
+            </div>
+            <div class="nav-item" data-panel="application">
+                <span class="nav-icon">📱</span> 应用层监控
+            </div>
+            <div class="nav-item" data-panel="ai-analysis">
+                <span class="nav-icon">🧠</span> AI分析中心
+            </div>
+            <div class="nav-item" data-panel="alerts">
+                <span class="nav-icon">🔔</span> 告警中心
+                <span class="nav-badge" id="alert-count-badge">3</span>
+            </div>
+            <div class="nav-item" data-panel="root-cause">
+                <span class="nav-icon">🔍</span> 根因分析
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot green" id="sys-status-dot"></span>
+            <span id="sys-status-text">AI引擎运行中</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <span class="page-title" id="page-title">📊 监控仪表盘</span>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span class="ai-status" id="ai-status-indicator">
+                    <span class="status-dot green"></span> AI分析引擎 · 正常运行
+                </span>
+                <span class="time-display" id="live-time">--</span>
+                <button class="btn-inject" id="btn-inject-fault" title="模拟注入故障以演示AI检测能力">
+                    ⚡ 模拟故障注入
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="content-scroll" id="content-scroll">
+
+            <!-- ============ PANEL: Dashboard ============ -->
+            <div id="panel-dashboard" class="panel active">
+                <!-- Metrics Row -->
+                <div class="metrics-grid" id="metrics-grid">
+                    <!-- CPU -->
+                    <div class="metric-card" id="metric-cpu">
+                        <div class="metric-label">🖥️ 服务器CPU使用率</div>
+                        <div class="metric-value" id="val-cpu">47.2%</div>
+                        <div class="metric-sub"><span class="trend-stable">●</span> 正常范围内</div>
+                    </div>
+                    <!-- Memory -->
+                    <div class="metric-card" id="metric-mem">
+                        <div class="metric-label">💾 内存使用率</div>
+                        <div class="metric-value" id="val-mem">68.5%</div>
+                        <div class="metric-sub"><span class="trend-up">▲</span> 较上周+3.2%</div>
+                    </div>
+                    <!-- Disk -->
+                    <div class="metric-card" id="metric-disk">
+                        <div class="metric-label">📀 磁盘使用率</div>
+                        <div class="metric-value" id="val-disk">82.1%</div>
+                        <div class="metric-sub"><span class="trend-up">▲</span> 预测8h内达90%</div>
+                    </div>
+                    <!-- JVM GC -->
+                    <div class="metric-card" id="metric-gc">
+                        <div class="metric-label">☕ JVM FullGC次数/h</div>
+                        <div class="metric-value" id="val-gc">3</div>
+                        <div class="metric-sub"><span class="trend-stable">●</span> 基线范围内</div>
+                    </div>
+                    <!-- API RT -->
+                    <div class="metric-card" id="metric-api">
+                        <div class="metric-label">🌐 接口P99响应时间</div>
+                        <div class="metric-value" id="val-api">215ms</div>
+                        <div class="metric-sub"><span class="trend-stable">●</span> SLA: 500ms</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">📈 CPU使用率趋势 & AI预测</span><span style="font-size:10px;color:var(--text-muted);">含未来1h预测</span></div>
+                        <div class="chart-container"><canvas id="chart-cpu-trend"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">💾 内存使用率 & 堆内存详情</span></div>
+                        <div class="chart-container"><canvas id="chart-mem-trend"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- AI Insights + Alerts -->
+                <div class="charts-row">
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">🧠 AI实时洞察</span><span style="font-size:10px;color:var(--accent-green);">● 活跃</span></div>
+                        <div id="ai-insights-container" style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+                            <div style="padding:10px 12px;background:rgba(255,159,67,0.08);border-radius:8px;border-left:3px solid var(--accent-orange);">
+                                <strong>⚠️ 磁盘空间预警：</strong>预测未来8小时内 /data 分区使用率将达90%，建议清理日志或扩容。
+                            </div>
+                            <div style="padding:10px 12px;background:rgba(77,163,255,0.06);border-radius:8px;border-left:3px solid var(--accent-blue);">
+                                <strong>📊 连接池趋势：</strong>数据库连接池使用率近6小时持续上升(62%→78%)，建议关注。
+                            </div>
+                            <div style="padding:10px 12px;background:rgba(0,212,170,0.06);border-radius:8px;border-left:3px solid var(--accent-green);">
+                                <strong>✅ 自动处理：</strong>已于14:32自动清理过期缓存，释放Redis内存1.2GB。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">🔔 最新告警</span><span style="font-size:10px;color:var(--accent-orange);">● 2条待处理</span></div>
+                        <div class="alert-list" id="alert-list-mini">
+                            <!-- populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: Infrastructure ============ -->
+            <div id="panel-infrastructure" class="panel" style="display:none;">
+                <div class="charts-row-3">
+                    <div class="card"><div class="card-header"><span class="card-title">🖥️ CPU使用率</span></div><div class="chart-container tall"><canvas id="chart-infra-cpu"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">💾 内存使用率</span></div><div class="chart-container tall"><canvas id="chart-infra-mem"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">📀 磁盘使用率趋势</span></div><div class="chart-container tall"><canvas id="chart-infra-disk"></canvas></div></div>
+                </div>
+                <div class="charts-row" style="margin-top:14px;">
+                    <div class="card"><div class="card-header"><span class="card-title">🌐 网络吞吐量</span></div><div class="chart-container"><canvas id="chart-infra-net"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">📦 容器资源概览</span></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+                            <div style="padding:10px;background:var(--bg-input);border-radius:8px;">🐳 Pod: 12/15 Running<br><span style="color:var(--accent-green);">健康</span></div>
+                            <div style="padding:10px;background:var(--bg-input);border-radius:8px;">📦 CPU Request: 68%<br><span style="color:var(--accent-blue);">正常</span></div>
+                            <div style="padding:10px;background:var(--bg-input);border-radius:8px;">💾 Memory Limit: 74%<br><span style="color:var(--accent-orange);">关注</span></div>
+                            <div style="padding:10px;background:var(--bg-input);border-radius:8px;">🔄 重启次数: 0<br><span style="color:var(--accent-green);">稳定</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: Middleware ============ -->
+            <div id="panel-middleware" class="panel" style="display:none;">
+                <div class="charts-row-3">
+                    <div class="card"><div class="card-header"><span class="card-title">📨 MQ消息堆积量</span></div><div class="chart-container tall"><canvas id="chart-mq"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">🗄️ Redis缓存命中率</span></div><div class="chart-container tall"><canvas id="chart-redis"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">🔗 DB连接池使用率</span></div><div class="chart-container tall"><canvas id="chart-db-pool"></canvas></div></div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: Application ============ -->
+            <div id="panel-application" class="panel" style="display:none;">
+                <div class="charts-row">
+                    <div class="card"><div class="card-header"><span class="card-title">🌐 接口P99响应时间</span></div><div class="chart-container tall"><canvas id="chart-api-rt"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">☕ JVM GC频率</span></div><div class="chart-container tall"><canvas id="chart-gc-freq"></canvas></div></div>
+                </div>
+                <div class="charts-row" style="margin-top:14px;">
+                    <div class="card"><div class="card-header"><span class="card-title">📝 错误日志关键词Top5</span></div>
+                        <div style="font-family:var(--font-mono);font-size:11px;display:flex;flex-direction:column;gap:6px;">
+                            <span>🔴 ConnectionTimeoutException <b style="color:var(--accent-red);">127次</b></span>
+                            <span>🟡 SlowSQL: SELECT * FROM orders... <b style="color:var(--accent-orange);">43次</b></span>
+                            <span>🟡 NullPointerException <b style="color:var(--accent-orange);">28次</b></span>
+                            <span>🔵 OOM Killer invoked <b style="color:var(--accent-blue);">5次</b></span>
+                            <span>⚪ DataIntegrityViolation <b>12次</b></span>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header"><span class="card-title">👤 用户侧报错率</span></div><div class="chart-container"><canvas id="chart-user-err"></canvas></div></div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: AI Analysis ============ -->
+            <div id="panel-ai-analysis" class="panel" style="display:none;">
+                <div class="charts-row">
+                    <div class="card"><div class="card-header"><span class="card-title">🔮 磁盘空间预测（未来24h）</span></div><div class="chart-container tall"><canvas id="chart-disk-predict"></canvas></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">📊 连接池使用率预测</span></div><div class="chart-container tall"><canvas id="chart-pool-predict"></canvas></div></div>
+                </div>
+                <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">🧠 异常检测模型状态</span></div>
+                        <div style="font-size:12px;line-height:1.8;">
+                            <div>📋 监控指标总数：<b>1,247</b></div>
+                            <div>📈 动态基线数量：<b>1,247</b>（含工作日/周末差异）</div>
+                            <div>🎯 异常检测准确率：<b style="color:var(--accent-green);">96.8%</b></div>
+                            <div>🔔 近24h检测异常：<b>17</b>次（低风险12/中风险4/高风险1）</div>
+                            <div>🤖 自动处理率：<b style="color:var(--accent-green);">70.6%</b>（低风险自动闭环）</div>
+                            <div>📉 MTTD：<b style="color:var(--accent-green);">1.8分钟</b>（传统模式30分钟）</div>
+                            <div>🔧 MTTR：<b style="color:var(--accent-green);">12分钟</b>（传统模式40分钟）</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">📋 模型迭代记录</span></div>
+                        <div style="font-size:11px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="padding:8px;background:var(--bg-input);border-radius:6px;">v2.4.1 · 2026-05-17 · 优化GC异常识别，准确率+2.1%</div>
+                            <div style="padding:8px;background:var(--bg-input);border-radius:6px;">v2.4.0 · 2026-05-10 · 新增慢SQL模式识别</div>
+                            <div style="padding:8px;background:var(--bg-input);border-radius:6px;">v2.3.5 · 2026-05-03 · 修复连接池误报问题</div>
+                            <div style="padding:8px;background:var(--bg-input);border-radius:6px;">v2.3.2 · 2026-04-28 · 优化磁盘预测模型</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: Alerts ============ -->
+            <div id="panel-alerts" class="panel" style="display:none;">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">🔔 全部告警记录</span><span style="font-size:11px;">共17条 · 2条待处理</span></div>
+                    <div class="alert-list" id="alert-list-full" style="max-height:500px;"></div>
+                </div>
+            </div>
+
+            <!-- ============ PANEL: Root Cause ============ -->
+            <div id="panel-root-cause" class="panel" style="display:none;">
+                <div class="card">
+                    <div class="card-header"><span class="card-title">🔍 服务拓扑 & 根因定位</span><span style="font-size:10px;color:var(--accent-red);">● 检测到异常传播路径</span></div>
+                    <div class="root-cause-topo" id="root-cause-topo">
+                        <div class="topo-node healthy">🖥️<br>前端服务</div>
+                        <span class="topo-arrow">→</span>
+                        <div class="topo-node healthy">🌐<br>API网关</div>
+                        <span class="topo-arrow">→</span>
+                        <div class="topo-node fault-root" id="topo-svc-order">📦<br>订单服务<br><small>GC异常</small></div>
+                        <span class="topo-arrow fault-path">→</span>
+                        <div class="topo-node fault-affected">🗄️<br>数据库<br><small>慢SQL</small></div>
+                        <span class="topo-arrow">→</span>
+                        <div class="topo-node fault-affected">📱<br>用户端<br><small>超时</small></div>
+                    </div>
+                    <div style="margin-top:12px;padding:14px;background:rgba(255,71,87,0.06);border-radius:8px;font-size:12px;">
+                        <strong>🔴 AI根因分析结果：</strong>订单服务JVM FullGC频率异常（3次/h→8次/h），导致接口响应超时，连锁引发数据库慢SQL堆积和用户端报错率上升。<br>
+                        <strong>建议操作：</strong>① 临时重启订单服务实例 ② 排查内存泄漏点 ③ 考虑扩容JVM堆内存
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        (function() {
+            // ============ STATE ============
+            const state = {
+                currentPanel: 'dashboard',
+                cpuBase: 47,
+                memBase: 68,
+                diskBase: 82,
+                gcBase: 3,
+                apiBase: 215,
+                mqBase: 1200,
+                redisHitBase: 94.5,
+                dbPoolBase: 68,
+                alertCount: 3,
+                faultInjected: false,
+                faultTimer: null,
+                cpuSpike: false,
+            };
+
+            // ============ DOM REFS ============
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+
+            const contentScroll = $('#content-scroll');
+            const liveTimeEl = $('#live-time');
+            const alertCountBadge = $('#alert-count-badge');
+            const toastContainer = $('#toast-container');
+            const aiStatusIndicator = $('#ai-status-indicator');
+            const sysStatusDot = $('#sys-status-dot');
+            const sysStatusText = $('#sys-status-text');
+            const pageTitle = $('#page-title');
+
+            // ============ CHARTS ============
+            const charts = {};
+            const chartColors = {
+                blue: '#4da3ff',
+                blueAlpha: 'rgba(77,163,255,0.25)',
+                green: '#00d4aa',
+                greenAlpha: 'rgba(0,212,170,0.2)',
+                orange: '#ff9f43',
+                orangeAlpha: 'rgba(255,159,67,0.25)',
+                red: '#ff4757',
+                redAlpha: 'rgba(255,71,87,0.25)',
+                purple: '#a78bfa',
+                purpleAlpha: 'rgba(167,139,250,0.2)',
+                gridColor: 'rgba(255,255,255,0.04)',
+                textColor: '#a0b4c8',
+            };
+
+            function createChartConfig(type, data, options = {}) {
+                return {
+                    type,
+                    data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 600, easing: 'easeInOutQuart' },
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: chartColors.textColor,
+                                    font: { size: 11 },
+                                    usePointStyle: true,
+                                    pointStyleWidth: 8,
+                                    padding: 20,
+                                },
+                                position: 'top',
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(22,30,44,0.95)',
+                                borderColor: 'rgba(255,255,255,0.15)',
+                                borderWidth: 1,
+                                titleFont: { size: 12 },
+                                bodyFont: { size: 11, family: "'SF Mono','Menlo',monospace" },
+                                padding: 12,
+                                cornerRadius: 8,
+                            },
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: chartColors.gridColor },
+                                ticks: { color: chartColors.textColor, font: { size: 10 }, maxTicksLimit: 12 },
+                            },
+                            y: {
+                                grid: { color: chartColors.gridColor },
+                                ticks: { color: chartColors.textColor, font: { size: 10 } },
+                                beginAtZero: false,
+                            },
+                        },
+                        ...options,
+                    },
+                };
+            }
+
+            function generateTimeLabels(count, intervalMin = 5, startOffset = 0) {
+                const labels = [];
+                const now = new Date();
+                for (let i = count - 1; i >= 0; i--) {
+                    const t = new Date(now - (i * intervalMin + startOffset) * 60000);
+                    labels.push(t.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+                }
+                return labels;
+            }
+
+            function generateNormalData(count, base, variance, trend = 0) {
+                const data = [];
+                for (let i = 0; i < count; i++) {
+                    data.push(base + (Math.random() - 0.5) * variance + (i / count) * trend);
+                }
+                return data;
+            }
+
+            function initChart(canvasId, config) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return null;
+                if (charts[canvasId]) charts[canvasId].destroy();
+                const chart = new Chart(canvas, config);
+                charts[canvasId] = chart;
+                return chart;
+            }
+
+            function initAllCharts() {
+                const labels24 = generateTimeLabels(24, 5);
+                const labels48 = generateTimeLabels(48, 5);
+                const labels12 = generateTimeLabels(12, 10);
+
+                // CPU Trend with prediction
+                const cpuData = generateNormalData(24, state.cpuBase, 12, 0);
+                const cpuPrediction = [];
+                const lastCpu = cpuData[cpuData.length - 1];
+                for (let i = 0; i < 6; i++) {
+                    cpuPrediction.push(lastCpu + (Math.random() - 0.3) * 4 + i * 0.8);
+                }
+                const predLabels = generateTimeLabels(6, 5, -30);
+                const allCpuLabels = [...labels24, ...predLabels.map(l => '🔮' + l)];
+
+                initChart('chart-cpu-trend', createChartConfig('line', {
+                    labels: allCpuLabels,
+                    datasets: [{
+                        label: 'CPU使用率 (%)',
+                        data: [...cpuData, ...Array(6).fill(null)],
+                        borderColor: chartColors.blue,
+                        backgroundColor: chartColors.blueAlpha,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 1,
+                        borderWidth: 2,
+                    }, {
+                        label: 'AI预测值',
+                        data: [...Array(24).fill(null), ...cpuPrediction],
+                        borderColor: chartColors.purple,
+                        borderDash: [6, 3],
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointBackgroundColor: chartColors.purple,
+                        fill: false,
+                        tension: 0.4,
+                    }, {
+                        label: '告警阈值(80%)',
+                        data: Array(30).fill(80),
+                        borderColor: chartColors.red,
+                        borderDash: [2, 4],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }, {
+                    scales: {
+                        y: { min: 0, max: 100,
+                            ticks: { callback: v => v + '%' } }
+                    }
+                }));
+
+                // Memory Trend
+                const memData = generateNormalData(24, state.memBase, 6, 3);
+                initChart('chart-mem-trend', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: '堆内存使用率 (%)',
+                        data: memData,
+                        borderColor: chartColors.orange,
+                        backgroundColor: chartColors.orangeAlpha,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 1,
+                        borderWidth: 2,
+                    }, {
+                        label: '非堆内存 (%)',
+                        data: generateNormalData(24, 42, 3, 1),
+                        borderColor: chartColors.purple,
+                        borderWidth: 1.5,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false,
+                    }, ],
+                }, { scales: { y: { min: 30, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                // Infrastructure charts
+                initChart('chart-infra-cpu', createChartConfig('line', {
+                    labels: labels48,
+                    datasets: [{
+                        label: 'CPU %',
+                        data: generateNormalData(48, state.cpuBase, 10, 0),
+                        borderColor: chartColors.blue,
+                        backgroundColor: chartColors.blueAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }],
+                }, { scales: { y: { min: 0, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                initChart('chart-infra-mem', createChartConfig('line', {
+                    labels: labels48,
+                    datasets: [{
+                        label: '内存 %',
+                        data: generateNormalData(48, state.memBase, 5, 2),
+                        borderColor: chartColors.orange,
+                        backgroundColor: chartColors.orangeAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }],
+                }, { scales: { y: { min: 40, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                initChart('chart-infra-disk', createChartConfig('line', {
+                    labels: labels48,
+                    datasets: [{
+                        label: '磁盘使用率 %',
+                        data: generateNormalData(48, state.diskBase, 2, 4),
+                        borderColor: chartColors.red,
+                        backgroundColor: chartColors.redAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }, {
+                        label: '90%告警线',
+                        data: Array(48).fill(90),
+                        borderColor: chartColors.red,
+                        borderDash: [4, 4],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }, { scales: { y: { min: 60, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                initChart('chart-infra-net', createChartConfig('bar', {
+                    labels: labels12,
+                    datasets: [{
+                        label: '入流量 (Mbps)',
+                        data: generateNormalData(12, 350, 80, 0),
+                        backgroundColor: chartColors.blueAlpha,
+                        borderColor: chartColors.blue,
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }, {
+                        label: '出流量 (Mbps)',
+                        data: generateNormalData(12, 280, 60, 0),
+                        backgroundColor: chartColors.greenAlpha,
+                        borderColor: chartColors.green,
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }],
+                }));
+
+                // Middleware
+                initChart('chart-mq', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: '消息堆积量',
+                        data: generateNormalData(24, state.mqBase, 400, 50),
+                        borderColor: chartColors.orange,
+                        backgroundColor: chartColors.orangeAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }],
+                }));
+
+                initChart('chart-redis', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: '缓存命中率 %',
+                        data: generateNormalData(24, state.redisHitBase, 1.5, -0.5),
+                        borderColor: chartColors.green,
+                        backgroundColor: chartColors.greenAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }, {
+                        label: '基线(93%)',
+                        data: Array(24).fill(93),
+                        borderColor: 'rgba(255,255,255,0.3)',
+                        borderDash: [3, 5],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }, { scales: { y: { min: 88, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                initChart('chart-db-pool', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: '连接池使用率 %',
+                        data: generateNormalData(24, state.dbPoolBase, 5, 8),
+                        borderColor: chartColors.orange,
+                        backgroundColor: chartColors.orangeAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }, {
+                        label: '80%警戒线',
+                        data: Array(24).fill(80),
+                        borderColor: chartColors.red,
+                        borderDash: [4, 4],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }, { scales: { y: { min: 40, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                // Application
+                initChart('chart-api-rt', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: 'P99响应时间(ms)',
+                        data: generateNormalData(24, state.apiBase, 40, 5),
+                        borderColor: chartColors.blue,
+                        backgroundColor: chartColors.blueAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }, {
+                        label: 'SLA阈值(500ms)',
+                        data: Array(24).fill(500),
+                        borderColor: chartColors.red,
+                        borderDash: [4, 4],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }));
+
+                initChart('chart-gc-freq', createChartConfig('bar', {
+                    labels: labels12,
+                    datasets: [{
+                        label: 'FullGC次数/h',
+                        data: generateNormalData(12, state.gcBase, 2, 0).map(Math.round),
+                        backgroundColor: chartColors.orangeAlpha,
+                        borderColor: chartColors.orange,
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }],
+                }));
+
+                initChart('chart-user-err', createChartConfig('line', {
+                    labels: labels24,
+                    datasets: [{
+                        label: '用户侧报错率 %',
+                        data: generateNormalData(24, 1.2, 0.8, 0.1),
+                        borderColor: chartColors.red,
+                        backgroundColor: chartColors.redAlpha,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                    }],
+                }, { scales: { y: { min: 0, max: 8,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                // AI Prediction charts
+                const diskHistData = generateNormalData(24, state.diskBase, 2, 3);
+                const diskPredData = [];
+                const lastDisk = diskHistData[diskHistData.length - 1];
+                for (let i = 0; i < 12; i++) {
+                    diskPredData.push(Math.min(100, lastDisk + 0.6 + i * 0.55 + (Math.random() - 0.5) * 1.5));
+                }
+                const diskPredLabels = generateTimeLabels(12, 10, -120);
+                initChart('chart-disk-predict', createChartConfig('line', {
+                    labels: [...labels24, ...diskPredLabels.map(l => '🔮' + l)],
+                    datasets: [{
+                        label: '实际磁盘使用率 %',
+                        data: [...diskHistData, ...Array(12).fill(null)],
+                        borderColor: chartColors.blue,
+                        backgroundColor: chartColors.blueAlpha,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 1,
+                        borderWidth: 2,
+                    }, {
+                        label: 'AI预测',
+                        data: [...Array(24).fill(null), ...diskPredData],
+                        borderColor: chartColors.red,
+                        borderDash: [6, 3],
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointBackgroundColor: chartColors.red,
+                        fill: false,
+                        tension: 0.4,
+                    }, {
+                        label: '危险线90%',
+                        data: Array(36).fill(90),
+                        borderColor: 'rgba(255,71,87,0.5)',
+                        borderDash: [2, 4],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        fill: false,
+                    }],
+                }, { scales: { y: { min: 70, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+
+                const poolHist = generateNormalData(24, state.dbPoolBase, 4, 7);
+                const poolPred = [];
+                const lastPool = poolHist[poolHist.length - 1];
+                for (let i = 0; i < 12; i++) {
+                    poolPred.push(Math.min(100, lastPool + 1.5 + i * 0.9 + (Math.random() - 0.5) * 3));
+                }
+                initChart('chart-pool-predict', createChartConfig('line', {
+                    labels: [...labels24, ...diskPredLabels.map(l => '🔮' + l)],
+                    datasets: [{
+                        label: '实际连接池使用率 %',
+                        data: [...poolHist, ...Array(12).fill(null)],
+                        borderColor: chartColors.orange,
+                        backgroundColor: chartColors.orangeAlpha,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 1,
+                        borderWidth: 2,
+                    }, {
+                        label: 'AI预测',
+                        data: [...Array(24).fill(null), ...poolPred],
+                        borderColor: chartColors.red,
+                        borderDash: [6, 3],
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointBackgroundColor: chartColors.red,
+                        fill: false,
+                        tension: 0.4,
+                    }],
+                }, { scales: { y: { min: 40, max: 100,
+                        ticks: { callback: v => v + '%' } } } }));
+            }
+
+            // ============ ALERTS DATA ============
+            function getAlerts() {
+                const now = new Date();
+                const fmt = (d) => d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                const ago = (min) => fmt(new Date(now - min * 60000));
+                return [
+                    { level: 'high', icon: '🔴', title: '订单服务FullGC频率异常', desc: 'GC频率从3次/h飙升至8次/h，触发关联告警',
+                        time: ago(8), badge: 'badge-critical', badgeText: '待处理', resolved: false },
+                    { level: 'medium', icon: '🟡', title: '数据库连接池使用率持续上升', desc: '近6h从62%升至78%，预测2h内达85%',
+                        time: ago(22), badge: 'badge-pending', badgeText: '待处理', resolved: false },
+                    { level: 'medium', icon: '🟡', title: 'Redis缓存命中率下降', desc: '命中率从95.2%降至92.1%，低于基线93%',
+                        time: ago(45), badge: 'badge-pending', badgeText: '观察中', resolved: false },
+                    { level: 'low', icon: '🔵', title: '磁盘空间预警(已自动处理)', desc: '/data分区使用率达82%，已自动清理日志释放3.2GB',
+                        time: ago(95), badge: 'badge-auto-resolved', badgeText: '已自动处理', resolved: true },
+                    { level: 'low', icon: '🔵', title: '线程池使用率波动(已自动处理)', desc: '检测到临时波动，已自动扩容线程池',
+                        time: ago(140), badge: 'badge-auto-resolved', badgeText: '已自动处理', resolved: true },
+                    { level: 'low', icon: '🔵', title: '临时磁盘IO升高(已自动处理)', desc: '备份任务导致IO升高，已自动限流', time: ago(
+                            200), badge: 'badge-auto-resolved', badgeText: '已自动处理', resolved: true },
+                ];
+            }
+
+            function renderAlertList(containerId, alerts) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = alerts.map(a => `
+                <div class="alert-item level-${a.level}${a.resolved ? ' level-resolved' : ''}">
+                    <span class="alert-icon">${a.icon}</span>
+                    <div class="alert-info">
+                        <div class="alert-title">${a.title}</div>
+                        <div class="alert-desc">${a.desc}</div>
+                    </div>
+                    <span class="alert-badge ${a.badge}">${a.badgeText}</span>
+                    <span class="alert-time">${a.time}</span>
+                </div>
+            `).join('');
+            }
+
+            function refreshAlerts() {
+                const alerts = getAlerts();
+                renderAlertList('alert-list-mini', alerts.slice(0, 4));
+                renderAlertList('alert-list-full', alerts);
+                const pendingCount = alerts.filter(a => !a.resolved).length;
+                state.alertCount = pendingCount;
+                if (alertCountBadge) alertCountBadge.textContent = pendingCount;
+                if (alertCountBadge && pendingCount === 0) alertCountBadge.style.display = 'none';
+                else if (alertCountBadge) alertCountBadge.style.display = 'inline';
+            }
+
+            // ============ TOAST ============
+            function showToast(message, type = 'info', duration = 4000) {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(120%)';
+                    toast.style.transition = '0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, duration);
+            }
+
+            // ============ FAULT INJECTION ============
+            function injectFault() {
+                if (state.faultInjected) {
+                    showToast('⚠️ 故障模拟已在进行中，请等待恢复...', 'warning', 3000);
+                    return;
+                }
+                state.faultInjected = true;
+                state.cpuSpike = true;
+                showToast('⚡ 正在模拟故障：订单服务JVM FullGC异常 + CPU飙升...', 'error', 5000);
+
+                // Update metrics to show anomaly
+                const metricCpu = $('#metric-cpu');
+                const metricGc = $('#metric-gc');
+                const metricApi = $('#metric-api');
+                if (metricCpu) metricCpu.classList.add('critical-glow');
+                if (metricGc) metricGc.classList.add('warning-glow');
+                if (metricApi) metricApi.classList.add('warning-glow');
+
+                // Update values
+                const valCpu = $('#val-cpu');
+                const valGc = $('#val-gc');
+                const valApi = $('#val-api');
+                if (valCpu) valCpu.textContent = '91.7%';
+                if (valGc) valGc.textContent = '8';
+                if (valApi) valApi.textContent = '1,280ms';
+
+                // Update subtitles
+                const subCpu = metricCpu?.querySelector('.metric-sub');
+                const subGc = metricGc?.querySelector('.metric-sub');
+                const subApi = metricApi?.querySelector('.metric-sub');
+                if (subCpu) subCpu.innerHTML = '<span class="trend-up">▲</span> <b>异常飙升!</b>';
+                if (subGc) subGc.innerHTML = '<span class="trend-up">▲</span> <b>超出基线!</b>';
+                if (subApi) subApi.innerHTML = '<span class="trend-up">▲</span> <b>SLA违规!</b>';
+
+                // Update AI status
+                if (aiStatusIndicator) {
+                    aiStatusIndicator.innerHTML =
+                        '<span class="status-dot orange"></span> AI分析引擎 · 检测到异常';
+                }
+                if (sysStatusDot) {
+                    sysStatusDot.className = 'status-dot orange';
+                }
+                if (sysStatusText) {
+                    sysStatusText.textContent = '异常检测中...';
+                }
+
+                // Update root cause topo
+                updateTopoForFault();
+
+                // Add critical alert
+                const now = new Date();
+                const alertTime = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                const alertListMini = $('#alert-list-mini');
+                if (alertListMini) {
+                    const criticalAlert = document.createElement('div');
+                    criticalAlert.className = 'alert-item level-high';
+                    criticalAlert.style.animation = 'critical-pulse 1.8s infinite';
+                    criticalAlert.innerHTML = `
+                    <span class="alert-icon">🔴</span>
+                    <div class="alert-info">
+                        <div class="alert-title">🚨 紧急：订单服务FullGC异常 + CPU飙升</div>
+                        <div class="alert-desc">AI检测到组合异常：CPU 91.7% + GC 8次/h + API超时1280ms</div>
+                    </div>
+                    <span class="alert-badge badge-critical">🔥 紧急</span>
+                    <span class="alert-time">${alertTime}</span>
+                `;
+                    alertListMini.insertBefore(criticalAlert, alertListMini.firstChild);
+                }
+
+                // Show root cause toast
+                setTimeout(() => {
+                    showToast(
+                        '🧠 AI根因分析完成：订单服务JVM内存泄漏导致FullGC，连锁影响数据库和用户端',
+                        'warning', 6000);
+                }, 2000);
+
+                // Simulate AI auto-response
+                setTimeout(() => {
+                    showToast('🤖 AI自动响应：已触发订单服务实例重启流程...', 'info', 4000);
+                }, 3500);
+
+                // Recovery
+                state.faultTimer = setTimeout(() => {
+                    recoverFault();
+                }, 15000);
+            }
+
+            function recoverFault() {
+                state.faultInjected = false;
+                state.cpuSpike = false;
+                if (state.faultTimer) clearTimeout(state.faultTimer);
+
+                const metricCpu = $('#metric-cpu');
+                const metricGc = $('#metric-gc');
+                const metricApi = $('#metric-api');
+                if (metricCpu) metricCpu.classList.remove('critical-glow');
+                if (metricGc) metricGc.classList.remove('warning-glow');
+                if (metricApi) metricApi.classList.remove('warning-glow');
+
+                if ($('#val-cpu')) $('#val-cpu').textContent = '47.2%';
+                if ($('#val-gc')) $('#val-gc').textContent = '3';
+                if ($('#val-api')) $('#val-api').textContent = '215ms';
+
+                const subCpu = metricCpu?.querySelector('.metric-sub');
+                const subGc = metricGc?.querySelector('.metric-sub');
+                const subApi = metricApi?.querySelector('.metric-sub');
+                if (subCpu) subCpu.innerHTML = '<span class="trend-stable">●</span> 已恢复正常';
+                if (subGc) subGc.innerHTML = '<span class="trend-stable">●</span> 已恢复正常';
+                if (subApi) subApi.innerHTML = '<span class="trend-stable">●</span> 已恢复正常';
+
+                if (aiStatusIndicator) {
+                    aiStatusIndicator.innerHTML = '<span class="status-dot green"></span> AI分析引擎 · 正常运行';
+                }
+                if (sysStatusDot) sysStatusDot.className = 'status-dot green';
+                if (sysStatusText) sysStatusText.textContent = 'AI引擎运行中';
+
+                resetTopo();
+                refreshAlerts();
+                showToast('✅ 故障已恢复，AI自动重启完成，系统指标恢复正常', 'success', 5000);
+            }
+
+            function updateTopoForFault() {
+                const topo = $('#root-cause-topo');
+                if (!topo) return;
+                topo.innerHTML = `
+                <div class="topo-node healthy">🖥️<br>前端服务</div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node healthy">🌐<br>API网关</div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node fault-root">📦<br>订单服务<br><small>🔥 GC异常</small></div>
+                <span class="topo-arrow fault-path">→</span>
+                <div class="topo-node fault-affected">🗄️<br>数据库<br><small>慢SQL堆积</small></div>
+                <span class="topo-arrow fault-path">→</span>
+                <div class="topo-node fault-affected">📱<br>用户端<br><small>超时报错</small></div>
+            `;
+            }
+
+            function resetTopo() {
+                const topo = $('#root-cause-topo');
+                if (!topo) return;
+                topo.innerHTML = `
+                <div class="topo-node healthy">🖥️<br>前端服务</div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node healthy">🌐<br>API网关</div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node healthy">📦<br>订单服务<br><small>正常运行</small></div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node healthy">🗄️<br>数据库<br><small>正常</small></div>
+                <span class="topo-arrow">→</span>
+                <div class="topo-node healthy">📱<br>用户端<br><small>正常</small></div>
+            `;
+            }
+
+            // ============ PANEL SWITCHING ============
+            function switchPanel(panelName) {
+                state.currentPanel = panelName;
+                $$('.panel').forEach(p => p.style.display = 'none');
+                const panel = $(`#panel-${panelName}`);
+                if (panel) panel.style.display = '';
+
+                $$('.nav-item').forEach(n => n.classList.remove('active'));
+                const navItem = document.querySelector(`.nav-item[data-panel="${panelName}"]`);
+                if (navItem) navItem.classList.add('active');
+
+                const titles = {
+                    dashboard: '📊 监控仪表盘',
+                    infrastructure: '🖥️ 基础设施监控',
+                    middleware: '🔗 中间件监控',
+                    application: '📱 应用层监控',
+                    'ai-analysis': '🧠 AI分析中心',
+                    alerts: '🔔 告警中心',
+                    'root-cause': '🔍 根因分析',
+                };
+                if (pageTitle) pageTitle.textContent = titles[panelName] || panelName;
+                if (contentScroll) contentScroll.scrollTop = 0;
+            }
+
+            // ============ LIVE UPDATES ============
+            function updateLiveTime() {
+                if (liveTimeEl) {
+                    const now = new Date();
+                    liveTimeEl.textContent = '🕐 ' + now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                    });
+                }
+            }
+
+            function updateMetricsRandomly() {
+                if (state.faultInjected) return;
+                const cpu = state.cpuBase + (Math.random() - 0.5) * 14;
+                const mem = state.memBase + (Math.random() - 0.5) * 6;
+                const disk = state.diskBase + (Math.random() - 0.5) * 2 + 0.03;
+                const gc = Math.max(1, Math.round(state.gcBase + (Math.random() - 0.5) * 4));
+                const api = state.apiBase + (Math.random() - 0.5) * 60;
+
+                if ($('#val-cpu')) $('#val-cpu').textContent = cpu.toFixed(1) + '%';
+                if ($('#val-mem')) $('#val-mem').textContent = mem.toFixed(1) + '%';
+                if ($('#val-disk')) $('#val-disk').textContent = disk.toFixed(1) + '%';
+                if ($('#val-gc')) $('#val-gc').textContent = gc;
+                if ($('#val-api')) $('#val-api').textContent = Math.round(api) + 'ms';
+
+                // Update disk subtle warning
+                const metricDisk = $('#metric-disk');
+                if (disk > 84 && metricDisk && !metricDisk.classList.contains('warning-glow')) {
+                    metricDisk.classList.add('warning-glow');
+                } else if (disk <= 83 && metricDisk) {
+                    metricDisk.classList.remove('warning-glow');
+                }
+            }
+
+            // ============ EVENT LISTENERS ============
+            $$('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const panel = item.dataset.panel;
+                    if (panel) switchPanel(panel);
+                });
+            });
+
+            const btnInject = $('#btn-inject-fault');
+            if (btnInject) {
+                btnInject.addEventListener('click', injectFault);
+            }
+
+            // ============ INIT ============
+            function init() {
+                initAllCharts();
+                refreshAlerts();
+                updateLiveTime();
+                resetTopo();
+
+                // Periodic updates
+                setInterval(updateLiveTime, 1000);
+                setInterval(updateMetricsRandomly, 5000);
+                setInterval(refreshAlerts, 30000);
+
+                // Initial panel
+                switchPanel('dashboard');
+
+                console.log('🚀 SmartOps AI 运维平台 Demo 已就绪');
+                console.log('   - AI全栈数据采集：✅ 模拟运行中');
+                console.log('   - 动态基线构建：✅ 基于30天历史数据');
+                console.log('   - 异常检测引擎：✅ 实时监测1,247个指标');
+                console.log('   - 趋势预测模型：✅ 未来1h/24h预测已启用');
+                console.log('   - 根因关联分析：✅ 服务拓扑已构建');
+                console.log('   💡 点击右上角"模拟故障注入"按钮体验AI检测能力');
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
